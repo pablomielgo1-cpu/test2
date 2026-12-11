@@ -37,7 +37,7 @@ const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.02,300);cam.po
 const ctl=new OrbitControls(cam,renderer.domElement);ctl.target.set(0,1.55,-0.8);ctl.enableZoom=false;ctl.enablePan=false;ctl.rotateSpeed=-0.35;ctl.update();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
-const SP=new THREE.Vector3(-0.03,1.445,-1.232);
+const SP=new THREE.Vector3(-0.03,1.445,-1.232);const AGUAP=new THREE.Vector3(0,0.45,-3.8);
 const U={uT:{value:0},uGrow:{value:0},uRaiz:{value:1},uMorph:{value:1},uStage:{value:0},uRing:{value:-1},uFin:{value:0},uSz:{value:1},uOn:{value:0},uBri:{value:1}};
 const rnd=(a=0,b=1)=>a+Math.random()*(b-a);
 
@@ -70,6 +70,7 @@ async function raices(){const {buf,h,o:o0}=await unpack('raices-pack');let o=o0;
  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,
   vertexShader:`attribute vec3 aCen;attribute float aT;uniform float uGrow;varying float vG;varying vec3 vW;varying vec3 vN;varying vec3 vV;
   void main(){vG=uGrow-aT;float f=clamp(vG/0.025,0.,1.);vec3 p=aCen+(position-aCen)*max(f,0.05);
+   p+=(vec3(0.,0.45,-3.8)-aCen)*0.6*pow(clamp(aT/0.85,0.,1.),1.5);
    vW=(modelMatrix*vec4(p,1.)).xyz;vN=normalize(mat3(modelMatrix)*normal);vV=cameraPosition-vW;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
   fragmentShader:`uniform float uT,uRaiz;varying float vG;varying vec3 vW;varying vec3 vN;varying vec3 vV;
   float hh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -243,15 +244,15 @@ function rodaja(){const f=formacion();let i=0;const C=new THREE.Vector3(0,1.55,-
 
 // --- aserradero: el tronco se abre en tablas ---
 function tablas(){const f=formacion();let i=0;const L=4.6,W=0.24,T=0.06;
- const pilas=[];for(let fila=0;fila<6;fila++)for(let c=0;c<7;c++)pilas.push([(c-3)*(W+0.05),0.5+fila*(T+0.11),-3.0]);
+ const pilas=[];for(let fila=0;fila<6;fila++)for(let c=0;c<7;c++)pilas.push([(c-3)*(W+0.05),0.5+fila*(T+0.11),-5.4]);
  i=llenar(f,i,13000,(k)=>{const [x,y,z]=pilas[k%pilas.length];const u=Math.random();const s=Math.random();
   // cara frontal (testa) con anillos + vetas a lo largo
   if(s<0.35){const a=rnd(-W/2,W/2),b=rnd(-T/2,T/2);return [x+a,y+b,z+L/2,[1,0.74,0.46],0.3+(k%pilas.length)/pilas.length*0.6];}
   const lin=Math.floor(rnd(0,4));return [x+(lin/3-0.5)*W,y+T/2,z+L/2-u*L,[0.92,0.66,0.40],0.3+(k%pilas.length)/pilas.length*0.6];});
  // más pilas a los lados y detrás, y vigas colgando de un puente
- const pl=[];for(const lado of [-1,1])for(let fila=0;fila<9;fila++)pl.push([lado*3.2,0.15+fila*0.2,lado]);
- i=llenar(f,i,6000,(k)=>{const [x,y,lado]=pl[k%pl.length];const z=rnd(-6,3);const w=rnd(-0.6,0.6);return [x+w,y+rnd(0,0.06),z,Math.random()<0.2?[0.7,0.5,0.3]:[0.92,0.66,0.40],0.4+y/3];});
- i=llenar(f,i,2400,()=>{const x=rnd(-3.5,3.5);const k=Math.floor(rnd(0,6));return [x,3.4+k*0.0,-1.5+k*0.5+rnd(-0.08,0.08),[0.85,0.6,0.38],0.7];});
+ const pl=[];for(const lado of [-1,1])for(let fila=0;fila<9;fila++)pl.push([lado*4.4,0.15+fila*0.2,lado]);
+ i=llenar(f,i,6000,(k)=>{const [x,y,lado]=pl[k%pl.length];const z=rnd(-9,-1.5);const w=rnd(-0.6,0.6);return [x+w,y+rnd(0,0.06),z,Math.random()<0.2?[0.7,0.5,0.3]:[0.92,0.66,0.40],0.4+y/3];});
+ i=llenar(f,i,2400,()=>{const x=rnd(-3.5,3.5);const k=Math.floor(rnd(0,6));return [x*1.3,4.4,-3.5-k*0.6+rnd(-0.08,0.08),[0.85,0.6,0.38],0.7];});
  return completar(f,i);}
 
 // --- Lignum Tech: la nave, la línea y el panel ---
@@ -496,13 +497,15 @@ function muebles(n){const pts=[];const caja=(cx,cy,cz,sx,sy,sz,m,c)=>{for(let k=
  for(let k=0;k<n*0.12;k++){const tt=Math.random();const r=(1-tt)*0.28*Math.sqrt(Math.random());const a=rnd(0,6.283);pts.push([-1.3+Math.cos(a)*r,0.5+tt*0.85,1.05+Math.sin(a)*r,VERDE]);}
  return pts;}
 
-const NARB=Math.round(NP*0.63),NMUE=Math.round(NP*0.07);
+const NARB=Math.round(NP*0.63),NMUE=Math.round(NP*0.07);const SC=1.4,ZC=-0.7;const TX=(x,z)=>[x*SC,ZC+(z-ZC)*SC];
 let CASAP=null;   // datos de las partículas de personas
-function hogar(){const f=formacion();let i=0;
+function hogar(){const f=formacion();let i=0;PERS.forEach(p=>{[p.x,p.z]=TX(p.x,p.z);});
  const ARB=arbolVida(NARB);for(let k=ARB.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ARB[k],ARB[j]]=[ARB[j],ARB[k]];}
  for(const it of ARB){if(i>=NARB)break;let p,key,c;if(it[0]==='m'){p=muro(it[1],it[2]);key=it[3];c=it[4];}else{p=it[1];key=it[2];c=it[3];}f.P.set(p,i*3);f.C.set([c[0],c[1],c[2],Math.min(1,key*1.08)],i*4);f.F[i]=9;i++;}
  while(i<NARB){const j=Math.floor(Math.random()*i);f.P.set([f.P[j*3],f.P[j*3+1],f.P[j*3+2]],i*3);f.C.set(f.C.slice(j*4,j*4+4),i*4);f.F[i]=9;i++;}
  for(const [x,y,z,c] of muebles(NMUE)){if(i>=NARB+NMUE)break;f.P.set([x,y,z],i*3);f.C.set([c[0],c[1],c[2],Math.random()*0.5],i*4);i++;}
+ // la casa entera, más amplia
+ for(let k=0;k<i;k++){const [x,z]=TX(f.P[k*3],f.P[k*3+2]);f.P[k*3]=x;f.P[k*3+2]=z;}
  // personas
  const quedan=NP-i;const por=Math.floor(quedan/PERS.length);const peso=HUESOS.map(h=>h[3]);const tot=peso.reduce((a,b)=>a+b,0);
  const info=[];
@@ -519,7 +522,7 @@ function actualizarCasa(t){if(!PS.mapa)return;const Ws=PERS.map(p=>poseMundo(p,t
   const x=A.x+(E.x-A.x)*tt+dx,y=A.y+(E.y-A.y)*tt+dy,z=A.z+(E.z-A.z)*tt+dz;B[i*3]=x;B[i*3+1]=y;B[i*3+2]=z;C[i*3]=x;C[i*3+1]=y;C[i*3+2]=z;}
  PS.B.needsUpdate=true;}
 // figuras de Klimt volando en torbellino dentro de la casa
-function torbellino(){const f=formacion();for(let i=0;i<NP;i++){const a=rnd(0,6.283),r=0.8+Math.random()*0.9,y=0.2+Math.random()*2.5;
+function torbellino(){const f=formacion();for(let i=0;i<NP;i++){const a=rnd(0,6.283),r=1.7+Math.random()*1.1,y=0.2+Math.random()*2.6;
  f.P.set([Math.cos(a)*r,y,-0.7+Math.sin(a)*r*1.3],i*3);const c=Math.random()<0.7?ORO:Math.random()<0.5?CREMA:ORO2;f.C.set([c[0],c[1],c[2],Math.random()],i*4);f.F[i]=6;}return f;}
 
 // --- vuelta a la semilla ---
@@ -537,7 +540,7 @@ let SEMF=null;function semillaF(){const f=formacion();const g=SEM.geometry,P=g.a
 async function raicesF(){const {buf,h,o}=await unpack('chispas-pack');const n=h.n;let p=o;
  const qp=new Uint16Array(buf.slice(p,p+n*6));p+=n*6;const tq=new Uint16Array(buf.slice(p,p+n*2));
  const f=formacion();const T=new Float32Array(NP);
- for(let i=0;i<NP;i++){const j=i%n;for(let k=0;k<3;k++)f.P[i*3+k]=h.lo[k]+qp[j*3+k]*h.sc[k]+(i>=n?rnd(-0.004,0.004):0);f.C.set([1,0.78,0.42,Math.random()],i*4);T[i]=tq[j]/65535*0.85;}
+ for(let i=0;i<NP;i++){const j=i%n;const tt=tq[j]/65535;const pl=0.6*Math.pow(Math.min(1,tt),1.5);for(let k=0;k<3;k++){const v=h.lo[k]+qp[j*3+k]*h.sc[k]+(i>=n?rnd(-0.004,0.004):0);f.P[i*3+k]=v+(AGUAP.getComponent(k)-v)*pl;}f.C.set([1,0.78,0.42,Math.random()],i*4);T[i]=tq[j]/65535*0.85;}
  return {f,T};}
 
 // ---- el sistema de partículas: de una formación a la siguiente ----
@@ -578,6 +581,7 @@ function crearParticulas(f0,T){const g=new THREE.InstancedBufferGeometry();g.cop
    float arc=sin(e*3.14159);float dd=distance(a,b);
    p.y+=arc*min(dd*0.25,3.);p.x+=sin(iD.z*40.+e*6.)*arc*min(dd*0.12,1.5);p.z+=cos(iD.z*31.+e*5.)*arc*min(dd*0.12,1.5);
    float land=exp(-pow((m-1.)*10.,2.))*step(0.999,m)*0.;
+   {vec3 dc=p-cameraPosition;float dl=length(dc);if(dl<1.05)p=cameraPosition+dc/max(dl,1e-3)*1.05;}
    vec4 mv=modelViewMatrix*vec4(p,1.);float d=-mv.z;
    float s=0.016*iD.w*(0.3+0.7*on+0.6*flash)*(1.+0.5*arc)*clamp(d*0.45,1.,16.)*mix(1.,uSz,1.-arc);
    float orden=smoothstep(1.4,2.4,uStage)*(1.-smoothstep(3.4,4.,uStage)*0.6);float rot=(iD.z-0.5)*1.2*(1.-orden)+sin(uT*0.4+iD.z*30.)*0.15*(1.-orden);vec2 c=position.xy;c=mat2(cos(rot),-sin(rot),sin(rot),cos(rot))*c;
@@ -610,7 +614,7 @@ function hacia(f){const cur=PS.cur;
  PS.cur={P:nB,C:nCB,F:nFB};ordActual=orden(nB);U.uMorph.value=0;VIVO=f.vivo||null;}
 
 // ---- paneles con mosaico de oro para el hogar ----
-function panelMat(hueco){return new THREE.ShaderMaterial({uniforms:{...U,uOp:{value:0}},side:THREE.DoubleSide,transparent:true,
+function panelMat(hueco){return new THREE.ShaderMaterial({uniforms:{...U,uOp:{value:0}},side:THREE.DoubleSide,transparent:true,depthWrite:false,
  vertexShader:`varying vec2 vU;varying vec3 vW;varying vec3 vV;void main(){vU=uv;vW=(modelMatrix*vec4(position,1.)).xyz;vV=cameraPosition-vW;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
  fragmentShader:`uniform float uT,uOp;varying vec2 vU;varying vec3 vW;varying vec3 vV;
  float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
@@ -630,14 +634,14 @@ function panelMat(hueco){return new THREE.ShaderMaterial({uniforms:{...U,uOp:{va
   float brillo=pow(max(0.,dot(normalize(vV),normalize(vec3(0.3,0.8,0.5)))),6.)*0.05;c+=vec3(1.,0.75,0.45)*brillo;
   float canto=1.-smoothstep(0.,0.01,min(min(u.x,1.-u.x),min(u.y,1.-u.y)));c+=vec3(1.,0.7,0.35)*canto*0.18;
   gl_FragColor=vec4(c,uOp);}`});}
-function paneles(){const {W,D,H,z0}=MOD,zc2=z0+D/2;const list=[];
+function paneles(){const H=MOD.H,W=MOD.W*SC,D=MOD.D*SC,z0=ZC+(MOD.z0-ZC)*SC,zc2=z0+D/2;const list=[];
  const mk=(w,h,pos,rotY,out,hueco)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),panelMat(hueco));m.position.copy(pos);m.rotation.y=rotY;m.userData.fin=pos.clone();m.userData.out=out;m.visible=false;list.push(m);return m;};
  mk(W,H,new THREE.Vector3(0,H/2,z0),0,new THREE.Vector3(0,0,-1.5),false);
  mk(D,H,new THREE.Vector3(-W/2,H/2,zc2),Math.PI/2,new THREE.Vector3(-1.5,0,0),false);
  mk(D,H,new THREE.Vector3(W/2,H/2,zc2),-Math.PI/2,new THREE.Vector3(1.5,0,0),false);
  mk(W,H,new THREE.Vector3(0,H/2,z0+D),Math.PI,new THREE.Vector3(0,0,1.5),false);
- const techo=mk(W,D,new THREE.Vector3(0,H,zc2),0,new THREE.Vector3(0,1.5,0),false);techo.rotation.x=Math.PI/2;
- const suelo=mk(W,D,new THREE.Vector3(0,0.002,zc2),0,new THREE.Vector3(0,-1.2,0),false);suelo.rotation.x=-Math.PI/2;
+ const suelo=mk(W,D,new THREE.Vector3(0,0.002,zc2),0,new THREE.Vector3(0,-1.2,0),false);suelo.rotation.x=-Math.PI/2;suelo.userData.op=1;
+ list.forEach(p=>{if(p.userData.op===undefined)p.userData.op=0.55;});
  return list;}
 
 // ================= sonido =================
@@ -648,7 +652,7 @@ function audio(){if(AC){if(AC.state==='suspended')AC.resume();return;}AC=new (wi
 let MUSB=null,MUS=null,musSrc=null,musG=null,arranque=null;
 (()=>{const el=document.getElementById('musica-pack');const t=el.textContent.trim();if(t.length<100)return;const b=Uint8Array.from(atob(t),c=>c.charCodeAt(0));MUSB=b.buffer;})();
 async function arrancarMusica(){if(!AC||!MUSB||RAPIDO)return;if(!MUS)MUS=await AC.decodeAudioData(MUSB.slice(0));
- if(musSrc){try{musSrc.stop();}catch(e){}}musSrc=AC.createBufferSource();musSrc.buffer=MUS;musG=AC.createGain();musG.gain.value=1.0;musSrc.connect(musG);musG.connect(AC.destination);musSrc.start();}
+ if(musSrc){try{musSrc.stop();}catch(e){}}musSrc=AC.createBufferSource();musSrc.buffer=MUS;musG=AC.createGain();musG.gain.value=1.0;musSrc.connect(musG);musG.connect(AC.destination);musSrc.start(0,MOFF);}
 // voz (ElevenLabs): un único archivo, cada frase es un tramo
 const VOZ_T={"Antes de todo, solo había oscuridad.": [0, 2.95], "Y una semilla de pino laricio.": [3.43, 5.67], "Me plantaron en 1946, en la Serranía de Cuenca.": [6.1000000000000005, 10.86], "Mis raíces buscaron agua, tierra y tiempo.": [11.209999999999999, 15.0], "Esta es mi tierra: hoces, muelas y pinares.": [15.399999999999999, 19.52], "Aquí crecí, junto a miles como yo.": [19.83, 22.54], "Tres generaciones de una familia me cuidaron.": [22.83, 25.73], "Aclarar, podar, limpiar el monte: un bosque cuidado guarda agua y arde menos.": [25.939999999999998, 32.43], "Y por cada árbol que se corta, se planta otro.": [32.660000000000004, 35.84], "Ochenta anillos: ochenta años guardando la luz del sol.": [36.1, 40.87], "Cada forma que dejo atrás sigue viva en la siguiente.": [41.14, 44.61], "En Lignum Tech, la madera encuentra un nuevo orden.": [44.900000000000006, 48.47], "Fachadas y baños industrializados: precisión de fábrica, a otro ritmo.": [48.580000000000005, 53.95], "Pieza a pieza, el edificio se levanta.": [54.21, 57.11], "Ahora soy refugio. Aquí vivirá otra familia.": [57.36, 61.02], "Sus hijos crecerán entre mis paredes.": [61.190000000000005, 63.7], "Y en algún lugar, alguien vuelve a plantar una semilla.": [63.96000000000001, 67.67], "Todo es circular.": [67.89, 69.32], "Yo soy la semilla.": [69.54, 71.1], "Tú también.": [71.33, 72.23], "Ahora, ven a ver cómo ocurre el cambio.": [76.74, 79.1]};
 let VOZB=null,VOZ=null;
@@ -676,7 +680,7 @@ function estallido(){if(!AC)return;ruido(1.2,300,0.7,0.35);const t=AC.currentTim
  g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.001,t+1.5);o.connect(g);g.connect(master);o.start(t);o.stop(t+1.6);}
 
 // ================= utilidades y subtítulos en el mundo (se ven en las gafas) =================
-let T0=performance.now();const reloj=()=>(performance.now()-T0)/1000*(RAPIDO?10:1);
+const MOFF=16;let T0=performance.now();const reloj=()=>(performance.now()-T0)/1000*(RAPIDO?10:1);
 const ticks=[];const hasta=t=>new Promise(r=>{ticks.push(function tk(){if(reloj()>=t)r();else ticks.push(tk);});});
 const sleep=s=>new Promise(r=>setTimeout(r,s*1000/(RAPIDO?10:1)));
 function tween(d,f){return new Promise(r=>{const t0=performance.now();const dd=d*1000/(RAPIDO?10:1);ticks.push(function tk(){const k=Math.min((performance.now()-t0)/dd,1);f(k*k*(3-2*k),k);if(k<1)ticks.push(tk);else r();});});}
@@ -725,6 +729,10 @@ function haloMat(){const c=document.createElement('canvas');c.width=c.height=128
 const SEM=await semillaLaricio();SEM.position.copy(SP);scene.add(SEM);
 const HAL=new THREE.Sprite(haloMat());HAL.position.copy(SP);HAL.scale.setScalar(0.18);scene.add(HAL);
 const RZ=await raices();scene.add(RZ);
+const AGUA=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const gr=x.createRadialGradient(64,64,0,64,64,64);
+ gr.addColorStop(0,'rgba(210,255,255,1)');gr.addColorStop(0.18,'rgba(90,210,255,.55)');gr.addColorStop(1,'rgba(40,140,220,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));s.position.copy(AGUAP);s.scale.setScalar(0.5);return s;})();
+scene.add(AGUA);
 const {f:F_RAIZ,T:T_RAIZ}=await raicesF();scene.add(crearParticulas(F_RAIZ,T_RAIZ));
 const F={hogar:hogar(),torbellino:torbellino(),serrania:serrania(),pino:pinoGrande(),rodaja:rodaja(),tablas:tablas(),fabrica:fabrica(),obra:obra(),semilla:semillaF()};
 const PN=paneles();PN.forEach(p=>scene.add(p));
@@ -735,28 +743,30 @@ async function morf(f,dur,cb){hacia(f);let last=0;await tween(dur,(k,kl)=>{U.uMo
 async function secuencia(primera){
  // reinicio: la semilla está hecha de figuritas de semilla
  hacia(F.semilla);U.uMorph.value=1.5;U.uGrow.value=0;U.uRaiz.value=1;U.uStage.value=0;U.uRing.value=-1;U.uFin.value=1;U.uSz.value=0.2;U.uOn.value=1;U.uBri.value=0.075;casaViva=false;
- PN.forEach(p=>{p.visible=false;p.material.uniforms.uOp.value=0;});SEM.material.uniforms.uOp.value=0;SEM.visible=false;HAL.material.opacity=0;HAL.scale.setScalar(0.14);
+ PN.forEach(p=>{p.visible=false;p.material.uniforms.uOp.value=0;});AGUA.material.opacity=0;SEM.material.uniforms.uOp.value=0;SEM.visible=false;HAL.material.opacity=0;HAL.scale.setScalar(0.14);
  if(primera&&!RAPIDO&&!AC){fija('Toca para empezar');await new Promise(r=>arranque=r);quita();await sleep(1);}
- T0=performance.now();arrancarMusica();
- // 0 · oscuridad y una semilla de pino laricio  (intro tranquila 0–40 s)
- await hasta(3);
- await tween(5,k=>{U.uFin.value=1-k;HAL.material.opacity=0.35*k;});
- await di('Antes de todo, solo había oscuridad.',4.5);
- await hasta(16);fija('Y una semilla de pino laricio.');
- await hasta(19.5);quita();avisoOn=1;
- await hasta(22);
+ T0=performance.now()-MOFF*1000/(RAPIDO?10:1);arrancarMusica();
+ // 0 · oscuridad y una semilla de pino laricio  (la música empieza ya avanzada: 16 s)
+ await hasta(16.5);
+ await tween(3,k=>{U.uFin.value=1-k;HAL.material.opacity=0.35*k;});
+ await di('Antes de todo, solo había oscuridad.',3.2);
+ fija('Y una semilla de pino laricio.');
+ await sleep(3.2);quita();avisoOn=1;
  await esperaToque(Math.max(0.5,(36-reloj())/(RAPIDO?1:1)));quita();avisoOn=0;
  // 1 · PLANTAR: la semilla tiembla y estalla en raíces (arranque de la música ~40 s)
  await tween(2.2,(k,kl)=>{U.uSz.value=0.2+0.1*k;U.uBri.value=0.09+0.1*k;HAL.scale.setScalar(0.14+0.2*k);HAL.material.opacity=0.35+0.4*k;if(Math.random()<0.2)crujido();});
  estallido();
- tween(0.6,k=>{HAL.scale.setScalar(0.34+3.5*k);HAL.material.opacity=0.75+0.25*(1-k);}).then(()=>tween(2,k=>{HAL.scale.setScalar(3.8-3.7*k);HAL.material.opacity=1-0.9*k;}));
+ tween(0.6,k=>{HAL.scale.setScalar(0.34+1.6*k);HAL.material.opacity=0.75+0.25*(1-k);}).then(()=>tween(2,k=>{HAL.scale.setScalar(1.94-1.8*k);HAL.material.opacity=1-0.9*k;}));
+ tween(3,k=>{AGUA.material.opacity=0.85*k;});
  // la semilla se deshace en el destello y la luz echa raíces poco a poco
  setTimeout(()=>{hacia(F_RAIZ);U.uMorph.value=1.5;U.uOn.value=0;U.uSz.value=1;U.uBri.value=1;},350/(RAPIDO?10:1));
- let ultimo=0;const crece=tween(22,(k,kl)=>{const g=Math.pow(kl,1.2);U.uGrow.value=g;if(Math.random()<0.2)crujido();if(g-ultimo>0.008){ultimo=g;if(Math.random()<0.4)campanita(0.015);}});
+ let ultimo=0;const crece=tween(18,(k,kl)=>{const g=Math.pow(kl,1.2);U.uGrow.value=g;if(Math.random()<0.2)crujido();if(g-ultimo>0.008){ultimo=g;if(Math.random()<0.4)campanita(0.015);}});
  await sleep(3);await di('Me plantaron en 1946, en la Serranía de Cuenca.',5);
  await di('Mis raíces buscaron agua, tierra y tiempo.',5);await crece;
  // 2 · la Serranía: las semillas se vuelven árboles  (~62 s)
- await hasta(62);
+ await hasta(57);
+ // las raíces alcanzan el agua: destello turquesa y se abre la Serranía
+ tween(0.5,k=>{AGUA.scale.setScalar(0.5+1.6*k);AGUA.material.opacity=1;}).then(()=>tween(3,k=>{AGUA.scale.setScalar(2.1-1.6*k);AGUA.material.opacity=1-k;}));campanita(0.04);
  tween(4,k=>{U.uRaiz.value=1-k;HAL.material.opacity=0.1*(1-k);});
  tween(6,k=>{U.uBri.value=1+0.5*k;U.uSz.value=1+0.05*k;});morf(F.serrania,12);await tween(16,k=>U.uStage.value=k*0.85);
  await di('Esta es mi tierra: hoces, muelas y pinares.',5.5);
@@ -791,7 +801,7 @@ async function secuencia(primera){
  // 8 · HOGAR: las fachadas de madera encajan y quedamos dentro  (~214 s)
  await hasta(214);
  tween(3,k=>{U.uSz.value=0.65+0.35*k;});
- for(const p of PN){p.visible=true;golpe();await tween(0.8,k=>{p.position.copy(p.userData.fin).addScaledVector(p.userData.out,1-k);p.material.uniforms.uOp.value=k;});golpe();await sleep(0.3);}
+ for(const p of PN){p.visible=true;golpe();await tween(0.8,k=>{p.position.copy(p.userData.fin).addScaledVector(p.userData.out,1-k);p.material.uniforms.uOp.value=k*p.userData.op;});golpe();await sleep(0.3);}
  // las figuritas se vuelven Klimt y vuelan alrededor
  tween(8,k=>U.uStage.value=3+k);
  await morf(F.torbellino,7);
@@ -804,7 +814,7 @@ async function secuencia(primera){
  await di('Y en algún lugar, alguien vuelve a plantar una semilla.',7);
  // 9 · todo vuelve a la semilla  (final de la música ~262 s)
  await hasta(258);
- tween(4,k=>PN.forEach(p=>p.material.uniforms.uOp.value=1-k)).then(()=>PN.forEach(p=>p.visible=false));
+ tween(4,k=>PN.forEach(p=>p.material.uniforms.uOp.value=(1-k)*p.userData.op)).then(()=>PN.forEach(p=>p.visible=false));
  casaViva=false;tween(10,k=>U.uStage.value=4-4*k);
  tween(6,k=>U.uSz.value=1-0.8*k);await morf(F.semilla,10,kl=>{U.uBri.value=1-0.925*Math.max(0,(kl-0.5)/0.5);});
  await tween(3,k=>{HAL.material.opacity=0.35*k;HAL.scale.setScalar(0.14);});
@@ -829,7 +839,7 @@ secuencia(true);
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();U.uT.value=t;
  const n=ticks.length;for(let i=0;i<n;i++)ticks.shift()();
- if(VIVO)VIVO(t);{const obj=avisoOn*(0.6+0.4*Math.sin(t*3));AVISO.material.opacity+=(obj-AVISO.material.opacity)*0.08;const c=renderer.xr.isPresenting?renderer.xr.getCamera():cam;AVISO.quaternion.copy(c.quaternion);BIENV.quaternion.copy(c.quaternion);}
+ if(VIVO)VIVO(t);if(AGUA.material.opacity>0.01&&U.uGrow.value<0.999)AGUA.scale.setScalar(0.45+0.08*Math.sin(t*2.2)+0.25*U.uGrow.value);{const obj=avisoOn*(0.6+0.4*Math.sin(t*3));AVISO.material.opacity+=(obj-AVISO.material.opacity)*0.08;const c=renderer.xr.isPresenting?renderer.xr.getCamera():cam;AVISO.quaternion.copy(c.quaternion);BIENV.quaternion.copy(c.quaternion);}
  SEM.rotation.y=t*0.3;SEM.rotation.x=Math.sin(t*0.5)*0.3;colocarSub();
  renderer.render(scene,cam);});
 </script>
