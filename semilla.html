@@ -3860,7 +3860,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth
 renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');
 renderer.xr.setFramebufferScaleFactor(0.9);renderer.xr.setFoveation(1);
 renderer.setClearColor(0x000000);
-document.body.appendChild(renderer.domElement);const vrb=VRButton.createButton(renderer);document.body.appendChild(vrb);vrb.addEventListener('click',()=>audio());
+document.body.appendChild(renderer.domElement);const vrb=VRButton.createButton(renderer,{optionalFeatures:['hand-tracking']});document.body.appendChild(vrb);vrb.addEventListener('click',()=>audio());
 renderer.xr.addEventListener('sessionstart',()=>audio());
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.02,300);cam.position.set(0,1.6,0.2);
@@ -3868,7 +3868,7 @@ const ctl=new OrbitControls(cam,renderer.domElement);ctl.target.set(0,1.55,-0.8)
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
 const SP=new THREE.Vector3(-0.03,1.445,-1.232);const AGUAP=new THREE.Vector3(0,0.45,-3.8);
-const U={uT:{value:0},uGrow:{value:0},uRaiz:{value:1},uMorph:{value:1},uStage:{value:0},uRing:{value:-1},uFin:{value:0},uSz:{value:1},uOn:{value:0},uBri:{value:1},uPal:{value:new THREE.Vector3(1,1,1)},uPalK:{value:0},uRecto:{value:0},uAcc:{value:new THREE.Vector3(1,0.6,0.15)},uAccK:{value:0},uBP:{value:Array.from({length:12},()=>new THREE.Vector4(0,-99,0,0))},uBD:{value:Array.from({length:12},()=>new THREE.Vector4(0,0,0,9))}};let ATLAS=null;
+const U={uT:{value:0},uGrow:{value:0},uRaiz:{value:1},uMorph:{value:1},uStage:{value:0},uRing:{value:-1},uFin:{value:0},uSz:{value:1},uOn:{value:0},uBri:{value:1},uPal:{value:new THREE.Vector3(1,1,1)},uPalK:{value:0},uRecto:{value:0},uAcc:{value:new THREE.Vector3(1,0.6,0.15)},uAccK:{value:0}};let ATLAS=null;
 const ICO=(()=>{const S=256,c=document.createElement('canvas');c.width=S;c.height=S*5;const x=c.getContext('2d');x.strokeStyle='#fff';x.fillStyle='#fff';x.lineCap='round';x.lineJoin='round';
  const L=(r,f)=>{x.save();x.translate(S/2,r*S+S/2);x.lineWidth=11;x.beginPath();f();x.stroke();x.restore();};
  // semilla de pino con su ala
@@ -4524,7 +4524,7 @@ function crearParticulas(f0,T){const g=new THREE.InstancedBufferGeometry();g.cop
  g.setAttribute('iD',new THREE.InstancedBufferAttribute(D,4));g.instanceCount=NP;
  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{...U,uTex:{value:(ATLAS=atlas())}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
   vertexShader:`attribute vec3 iA,iB;attribute vec4 iCA,iCB,iD;attribute float iFA,iFB;
-  uniform float uGrow,uT,uMorph,uStage,uRing,uFin,uSz,uOn,uBri,uPalK,uRecto,uAccK;uniform vec3 uPal,uAcc;uniform vec4 uBP[12];uniform vec4 uBD[12];varying vec2 vU;varying float vA;varying vec3 vC;varying float vLogo;
+  uniform float uGrow,uT,uMorph,uStage,uRing,uFin,uSz,uOn,uBri,uPalK,uRecto,uAccK;uniform vec3 uPal,uAcc;varying vec2 vU;varying float vA;varying vec3 vC;varying float vLogo;
   vec3 mover(vec3 p,float fl,float k){
    if(fl>0.5&&fl<1.5){float x=mod(p.x+uT*0.8+20.+k*0.,80.)-40.;p.x=x;p.z+=-10.5+3.*sin(x/12.);}
    else if(fl>1.5&&fl<2.5){p.x=mod(p.x+uT*0.5+11.,22.)-11.;}
@@ -4558,11 +4558,6 @@ function crearParticulas(f0,T){const g=new THREE.InstancedBufferGeometry();g.cop
    p.x+=sin(uT*0.7+p.y*0.6+iD.z*6.)*0.02*min(p.y,6.)*(1.-smoothstep(0.9,1.4,uStage))*(1.-uRecto);
    p.y+=arc*min(dd*0.25,3.);p.x+=sin(iD.z*40.+e*6.)*arc*min(dd*0.12,1.5);p.z+=cos(iD.z*31.+e*5.)*arc*min(dd*0.12,1.5);
    float land=exp(-pow((m-1.)*10.,2.))*step(0.999,m)*0.;
-   // BARRER: la mano que pasa empuja las partículas en la dirección del gesto, y vuelven a su sitio poco a poco
-   float barr=0.;
-   for(int k=0;k<12;k++){vec4 bp=uBP[k];vec4 bd=uBD[k];if(bp.w<=0.)continue;float ag=bd.w;float env=smoothstep(0.,0.12,ag)*(1.-smoothstep(0.35,1.5,ag));
-    vec3 dv=p-bp.xyz;float fall=exp(-dot(dv,dv)/0.7);float q=bp.w*env*fall*(0.75+0.5*fract(iD.z*17.3));
-    p+=bd.xyz*q*0.45+normalize(dv+vec3(1e-4))*q*0.12+vec3(0.,0.05,0.)*q*sin(iD.z*50.);barr+=q;}
    {vec3 dc=p-cameraPosition;float dl=length(dc);if(dl<1.05)p=cameraPosition+dc/max(dl,1e-3)*1.05;}
    vec4 mv=modelViewMatrix*vec4(p,1.);float d=-mv.z;
    float s=0.016*iD.w*(0.3+0.7*on+0.6*flash)*(1.+0.5*arc)*clamp(d*0.45,1.,16.)*mix(1.,uSz,1.-arc);
@@ -4570,7 +4565,7 @@ function crearParticulas(f0,T){const g=new THREE.InstancedBufferGeometry();g.cop
    mv.xy+=c*s*1.25*(crece?1.15:1.);gl_Position=projectionMatrix*mv;
    float st=clamp(floor(uStage+fract(iD.z*7.31)),0.,4.);float va=floor(fract(iD.z*13.7)*4.);
    vU=vec2((uv.x+va)/4.,(uv.y+4.-st)/5.);vLogo=0.;
-   vC=mix(iCA.rgb,iCB.rgb,e);vC*=mix(vec3(1.,0.8,0.48),vec3(1.),smoothstep(1.4,2.4,uStage));vC*=1.+min(barr,1.5)*0.7;
+   vC=mix(iCA.rgb,iCB.rgb,e);vC*=mix(vec3(1.,0.8,0.48),vec3(1.),smoothstep(1.4,2.4,uStage));
    {float rio=(iFB>0.5&&iFB<1.5)?0.:1.;float lm=dot(vC,vec3(0.3,0.59,0.11));vC=mix(vC,uPal*lm*1.7,uPalK*rio);vC=mix(vC,uAcc*max(lm,0.5)*1.9,uAccK*step(fract(iD.z*13.71),0.16));}
    float fl=0.75+0.25*sin(uT*(1.1+iD.z*2.)+iD.z*20.);
    vA=on*fl+flash*1.5;
@@ -4757,17 +4752,52 @@ let toque=null;const esperaToque=s=>new Promise(r=>{toque=r;setTimeout(()=>{if(t
 function pulsar(){audio();if(toque){const f=toque;toque=null;f();}}
 let pd=null;renderer.domElement.addEventListener('pointerdown',e=>pd=[e.clientX,e.clientY]);renderer.domElement.addEventListener('pointerup',e=>{if(pd&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<6)pulsar();pd=null;});
 const c0=renderer.xr.getController(0),c1=renderer.xr.getController(1);c0.addEventListener('select',pulsar);c1.addEventListener('select',pulsar);scene.add(c0,c1);
-const G0=renderer.xr.getControllerGrip(0),G1=renderer.xr.getControllerGrip(1);scene.add(G0,G1);
-const MANO=[{g:G0,c:c0,p:new THREE.Vector3(),v:new THREE.Vector3(),ok:false,tn:0},{g:G1,c:c1,p:new THREE.Vector3(),v:new THREE.Vector3(),ok:false,tn:0}];let bIdx=0;const bTmp=new THREE.Vector3();
-function barrer(t,dt){if(!renderer.xr.isPresenting)return;const BP=U.uBP.value,BD=U.uBD.value;
- for(const b of BD)b.w+=dt;for(let k=0;k<12;k++)if(BD[k].w>1.6)BP[k].w=0;
- for(const m of MANO){const o=m.g.visible?m.g:(m.c.visible?m.c:null);if(!o){m.ok=false;continue;}o.getWorldPosition(bTmp);
-  if(m.ok&&dt>0){const vel=bTmp.clone().sub(m.p).divideScalar(dt);m.v.lerp(vel,0.35);}m.p.copy(bTmp);m.ok=true;
-  const sp=m.v.length();if(sp>0.55&&t-m.tn>0.07){m.tn=t;const f=Math.min(sp,3.)*0.45;const dn=m.v.clone().normalize();
-   // donde está la mano, y también más allá, en la dirección en que apunta desde los ojos: así el gesto alcanza las partículas que mira
-   const cpos=(renderer.xr.isPresenting?renderer.xr.getCamera():cam).getWorldPosition(new THREE.Vector3());const lejos=cpos.clone().add(m.p.clone().sub(cpos).multiplyScalar(3.2));
-   for(const [q,ff] of [[m.p,f],[lejos,f*0.9]]){BP[bIdx].set(q.x,q.y,q.z,ff);BD[bIdx].set(dn.x,dn.y,dn.z,0);bIdx=(bIdx+1)%12;}}}}
-let tPrev=0;
+// ===== LAS MANOS DEL VISITANTE, HECHAS DE LAS PARTÍCULAS DE CADA NIVEL: semilla, árbol, madera, fachada, Klimt =====
+const VUELO={value:0};
+const MANOS=(()=>{const DED=[['thumb',['metacarpal','phalanx-proximal','phalanx-distal','tip']],['index-finger',['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip']],
+  ['middle-finger',['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip']],['ring-finger',['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip']],
+  ['pinky-finger',['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip']]];
+ const SEG=[];for(const [d,js] of DED){let prev='wrist';for(const j of js){const n=d+'-'+j;SEG.push([prev,n,j==='tip'?0.006:j==='metacarpal'?0.011:0.0085]);prev=n;}}
+ const N=1100,out=[];
+ for(let h=0;h<2;h++){const hand=renderer.xr.getHand(h),grip=renderer.xr.getControllerGrip(h);scene.add(hand,grip);
+  // receta de cada punto: a lo largo de un hueso o en la palma, con un pequeño desplazamiento fijo
+  const R=[];for(let k=0;k<N;k++){const o=new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1));if(o.length()>1)o.normalize();
+   if(Math.random()<0.62){const s=SEG[Math.floor(Math.random()*SEG.length)];R.push({t:0,a:s[0],b:s[1],u:Math.random(),o:o.multiplyScalar(s[2])});}
+   else{let u=Math.random(),v=Math.random();if(u+v>1){u=1-u;v=1-v;}R.push({t:1,u,v,o:o.multiplyScalar(0.006),c:Math.random()<0.5});}}
+  const pos=new Float32Array(N*3),id=new Float32Array(N);for(let k=0;k<N;k++)id[k]=Math.random();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aId',new THREE.BufferAttribute(id,1));
+  const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+   uniforms:{uTex:{value:null},uStage:U.uStage,uT:U.uT,uPal:U.uPal,uPalK:U.uPalK,uAcc:U.uAcc,uAccK:U.uAccK,uOp:{value:0},uEsc:{value:900},uVuelo:VUELO,uSP:{value:SP}},
+   vertexShader:`attribute float aId;uniform float uStage,uT,uPalK,uAccK,uEsc,uVuelo;uniform vec3 uPal,uAcc,uSP;varying vec2 vC0;varying float vRow;varying vec3 vC;varying float vF;
+    void main(){
+     // al final, las partículas de las manos vuelan, una a una, a la semilla
+     float k=smoothstep(aId*0.55,aId*0.55+0.4,uVuelo);vec3 dst=uSP+vec3(sin(aId*91.),cos(aId*57.),sin(aId*33.))*0.012;
+     vec3 p=mix(position,dst,k*k*(3.-2.*k));p.y+=sin(k*3.14159)*0.12*(0.5+fract(aId*7.));
+     vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+     float fl=0.7+0.3*sin(uT*(1.3+aId*2.)+aId*40.);gl_PointSize=clamp(0.011*uEsc/max(-mv.z,0.05),1.,48.)*(0.8+0.4*fl)*(1.-0.6*k)*(1.+2.5*exp(-pow((k-0.97)*20.,2.)));
+     vRow=clamp(floor(uStage+fract(aId*7.31)),0.,4.);vC0=vec2(floor(fract(aId*13.7)*4.),0.);
+     vec3 c=vec3(1.,0.78,0.42);float lm=dot(c,vec3(0.3,0.59,0.11));c=mix(c,uPal*lm*1.7,uPalK);c=mix(c,uAcc*max(lm,0.5)*1.9,uAccK*step(fract(aId*13.71),0.16));vC=c;vF=fl*(1.-smoothstep(0.93,1.,k))*(1.+1.5*exp(-pow((k-0.9)*14.,2.)));}`,
+   fragmentShader:`uniform sampler2D uTex;uniform float uOp;varying vec2 vC0;varying float vRow;varying vec3 vC;varying float vF;
+    void main(){vec2 uv=vec2(gl_PointCoord.x,1.-gl_PointCoord.y);vec4 t=texture2D(uTex,vec2((uv.x+vC0.x)/4.,(uv.y+4.-vRow)/5.));
+     if(t.a<0.05)discard;gl_FragColor=vec4(t.rgb*vC*t.a*uOp*0.55*vF,1.);}`}));
+  m.frustumCulled=false;m.renderOrder=8;m.visible=false;scene.add(m);out.push({hand,grip,R,pos,g,m,op:0});}
+ const W=new THREE.Vector3(),A=new THREE.Vector3(),B=new THREE.Vector3(),P1=new THREE.Vector3(),P2=new THREE.Vector3(),Gp=new THREE.Vector3(),tam=new THREE.Vector2();
+ function actualizar(){const xr=renderer.xr.isPresenting;if(xr){renderer.getDrawingBufferSize(tam);}
+  for(const M of out){const J=M.hand.joints;let modo=0;
+   if(xr&&J&&J['wrist']&&J['wrist'].visible&&J['index-finger-phalanx-proximal']&&J['pinky-finger-phalanx-proximal'])modo=1;else if(xr&&M.grip.visible)modo=2;
+   M.op+=((modo?1:0)-M.op)*0.15;M.m.visible=M.op>0.01;if(!M.m.visible)continue;
+   M.m.material.uniforms.uOp.value=M.op;M.m.material.uniforms.uEsc.value=tam.y*0.5||900;if(!M.m.material.uniforms.uTex.value)M.m.material.uniforms.uTex.value=ATLAS;
+   const pos=M.pos;
+   if(modo===1){J['wrist'].getWorldPosition(W);J['index-finger-phalanx-proximal'].getWorldPosition(P1);J['pinky-finger-phalanx-proximal'].getWorldPosition(P2);
+    for(let k=0;k<M.R.length;k++){const r=M.R[k];let x,y,z;
+     if(r.t===0){const ja=J[r.a],jb=J[r.b];if(!ja||!jb){x=W.x;y=W.y;z=W.z;}else{ja.getWorldPosition(A);jb.getWorldPosition(B);x=A.x+(B.x-A.x)*r.u;y=A.y+(B.y-A.y)*r.u;z=A.z+(B.z-A.z)*r.u;}}
+     else{x=W.x+(P1.x-W.x)*r.u+(P2.x-W.x)*r.v;y=W.y+(P1.y-W.y)*r.u+(P2.y-W.y)*r.v;z=W.z+(P1.z-W.z)*r.u+(P2.z-W.z)*r.v;}
+     pos[k*3]=x+r.o.x;pos[k*3+1]=y+r.o.y;pos[k*3+2]=z+r.o.z;}}
+   else if(modo===2){M.grip.getWorldPosition(Gp);
+    // con mandos: un puñado de partículas en la mano
+    for(let k=0;k<M.R.length;k++){const r=M.R[k];const q=r.o.clone().normalize().multiplyScalar(0.035*Math.cbrt((k%97)/97));pos[k*3]=Gp.x+q.x;pos[k*3+1]=Gp.y+q.y;pos[k*3+2]=Gp.z+q.z;}}
+   M.g.attributes.position.needsUpdate=true;}}
+ return {actualizar,out};})();
 
 function haloMat(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const gr=x.createRadialGradient(64,64,0,64,64,64);
  gr.addColorStop(0,'rgba(255,210,140,1)');gr.addColorStop(0.2,'rgba(255,150,60,.35)');gr.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
@@ -4849,13 +4879,13 @@ const CIELO=new THREE.Mesh(new THREE.SphereGeometry(45,32,16),new THREE.ShaderMa
  fragmentShader:`uniform float uOp;varying vec3 vP;void main(){float h=normalize(vP).y;vec3 c=mix(vec3(0.07,0.11,0.2),vec3(0.01,0.015,0.04),smoothstep(-0.05,0.5,h));c=mix(c,vec3(0.012,0.009,0.007),smoothstep(0.0,-0.06,h));c+=vec3(0.25,0.18,0.1)*exp(-pow(h*9.,2.))*0.35;gl_FragColor=vec4(c,uOp);}`}));
 CIELO.renderOrder=-1;CIELO.position.set(0,0,-0.7);CIELO.visible=false;scene.add(CIELO);
 const extOp=v=>{EXT.material.opacity=v;CIELO.material.uniforms.uOp.value=v/0.7;EXT.visible=CIELO.visible=v>0.001;};
-window.__dbg={U,pulsar,F,hacia,MANO,BIENV,ALMA,VENT,FACH,CUARTO,fachOn,luzOp,paleta,setCasa:v=>casaViva=v,PN,EXT,extOp:v=>extOp(v),fija,pintar,subC};
+window.__dbg={U,pulsar,F,hacia,MANOS,VUELO,BIENV,ALMA,VENT,FACH,CUARTO,fachOn,luzOp,paleta,setCasa:v=>casaViva=v,PN,EXT,extOp:v=>extOp(v),fija,pintar,subC};
 
 async function morf(f,dur,cb){hacia(f);let last=0;await tween(dur,(k,kl)=>{U.uMorph.value=kl*1.5;if(kl-last>0.02){last=kl;campanita(0.015);}if(cb)cb(kl);});}
 
 async function secuencia(primera){
  // reinicio: la semilla está hecha de figuritas de semilla
- hacia(F.semilla);U.uMorph.value=1.5;U.uGrow.value=0;U.uRaiz.value=1;U.uStage.value=0;U.uRing.value=-1;U.uFin.value=1;U.uSz.value=0.2;U.uOn.value=1;U.uBri.value=0.075;casaViva=false;VENT.visible=false;VENT.material.uniforms.uC.value=0;VENT.material.uniforms.uRec.value=0;fachOn(false);luzOp(0);FACH.material.uniforms.uLuz.value=0;FACH.material.uniforms.uRev.value=0;CUARTO.material.uniforms.uIn.value=0;U.uPalK.value=0;U.uAccK.value=0;U.uRecto.value=0;ALMA.visible=false;ALMA.material.uniforms.uOp.value=0;almaModo=0;almaInit=false;
+ hacia(F.semilla);U.uMorph.value=1.5;U.uGrow.value=0;U.uRaiz.value=1;U.uStage.value=0;U.uRing.value=-1;U.uFin.value=1;U.uSz.value=0.2;U.uOn.value=1;U.uBri.value=0.075;casaViva=false;VUELO.value=0;VENT.visible=false;VENT.material.uniforms.uC.value=0;VENT.material.uniforms.uRec.value=0;fachOn(false);luzOp(0);FACH.material.uniforms.uLuz.value=0;FACH.material.uniforms.uRev.value=0;CUARTO.material.uniforms.uIn.value=0;U.uPalK.value=0;U.uAccK.value=0;U.uRecto.value=0;ALMA.visible=false;ALMA.material.uniforms.uOp.value=0;almaModo=0;almaInit=false;
  PN.forEach(p=>{p.visible=false;p.material.uniforms.uOp.value=0;});AGUA.material.opacity=0;extOp(0);SEM.material.uniforms.uOp.value=0;SEM.visible=false;HAL.material.opacity=0;HAL.scale.setScalar(0.14);
  if(primera&&!RAPIDO&&!AC){fija('Toca para empezar');await new Promise(r=>arranque=r);quita();await sleep(1);}
  T0=performance.now()-MOFF*1000/(RAPIDO?10:1);arrancarMusica();
@@ -4950,6 +4980,8 @@ async function secuencia(primera){
  await tween(3,k=>{HAL.material.opacity=0.35*k;HAL.scale.setScalar(0.14);});
  await hasta(276);
  await di('Todo es circular.',3.6);
+ // tus manos vuelven a la semilla
+ tween(7,k=>VUELO.value=k);setTimeout(()=>{campanita(0.04);tween(0.4,q=>HAL.material.opacity=0.35+0.5*q).then(()=>tween(2,q=>HAL.material.opacity=0.85-0.5*q));},5200/(RAPIDO?10:1));
  await di('Tú y yo somos la semilla.',4.6);
  // silencio: solo música y la semilla brillando
  tween(3,k=>{HAL.material.opacity=0.35+0.3*k;HAL.scale.setScalar(0.14+0.06*k);});
@@ -4966,7 +4998,7 @@ async function secuencia(primera){
 secuencia(true);
 
 const clock=new THREE.Clock();
-renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();U.uT.value=t;barrer(t,Math.min(0.1,t-tPrev));tPrev=t;
+renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();U.uT.value=t;MANOS.actualizar();
  const n=ticks.length;for(let i=0;i<n;i++)ticks.shift()();
  if(VIVO)VIVO(t);if(AGUA.material.opacity>0.01&&U.uGrow.value<0.999)AGUA.scale.setScalar(0.45+0.08*Math.sin(t*2.2)+0.25*U.uGrow.value);{const obj=avisoOn*(0.6+0.4*Math.sin(t*3));AVISO.material.opacity+=(obj-AVISO.material.opacity)*0.08;const c=renderer.xr.isPresenting?renderer.xr.getCamera():cam;AVISO.quaternion.copy(c.quaternion);BIENV.quaternion.copy(c.quaternion);}
  SEM.rotation.y=t*0.3;SEM.rotation.x=Math.sin(t*0.5)*0.3;colocarSub();colocarAlma(t);
