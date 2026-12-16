@@ -3861,8 +3861,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth
 renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');
 renderer.xr.setFramebufferScaleFactor(0.9);renderer.xr.setFoveation(1);
 renderer.setClearColor(0x000000);
-document.body.appendChild(renderer.domElement);const vrb=VRButton.createButton(renderer,{optionalFeatures:['hand-tracking']});document.body.appendChild(vrb);vrb.addEventListener('click',()=>audio());
-renderer.xr.addEventListener('sessionstart',()=>audio());
+document.body.appendChild(renderer.domElement);const vrb=VRButton.createButton(renderer,{optionalFeatures:['hand-tracking']});document.body.appendChild(vrb);vrb.addEventListener('click',()=>audio(false));
+// al entrar en VR: 5 segundos en negro para ponerle las gafas al visitante; luego empieza sola
+renderer.xr.addEventListener('sessionstart',()=>{audio(false);if(arranque){quita();const f0=arranque;setTimeout(()=>{if(arranque===f0){arranque=null;f0();}},5000);}});
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.02,300);cam.position.set(0,1.6,0.2);
 const ctl=new OrbitControls(cam,renderer.domElement);ctl.target.set(0,1.55,-0.8);ctl.enableZoom=false;ctl.enablePan=false;ctl.rotateSpeed=-0.35;ctl.update();
@@ -4670,8 +4671,8 @@ scene.add(LUZ);const luzI=(k,v)=>{LUZ.visible=true;LUZ.userData.disc[k].opacity=
 
 // ================= sonido =================
 let AC,master;
-function audio(){desbloquear();if(sonidoPend){sonidoPend=false;quita();tocarMusica();}if(AC){if(AC.state==='suspended')AC.resume();return;}AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0.55;master.connect(AC.destination);
- if(arranque){const f=arranque;arranque=null;f();}}
+function audio(inicio=true){desbloquear();if(sonidoPend){sonidoPend=false;quita();tocarMusica();}if(AC){if(AC.state==='suspended')AC.resume();if(inicio&&arranque){const f=arranque;arranque=null;f();}return;}AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0.55;master.connect(AC.destination);
+ if(inicio&&arranque){const f=arranque;arranque=null;f();}}
 // música: «With These Hands», sincronizada con las estaciones
 // ===== música y voz con elementos <audio>: suenan en Safari, iPhone (aunque esté en silencio), Quest y dentro de iframes =====
 let arranque=null;const mkAudio=id=>{const t=document.getElementById(id).textContent.trim();if(t.length<100)return null;
@@ -4693,7 +4694,7 @@ let musVolObj=1,musVolTimer=null;function musVol(v,d){if(!MUSE)return;clearInter
  musVolTimer=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/(d*1000||1));try{MUSE.volume=Math.max(0,Math.min(1,v0+(v-v0)*k));}catch(e){}if(k>=1)clearInterval(musVolTimer);},40);}
 function tocarMusica(){if(!MUSE||RAPIDO)return;MUSE._quiero=true;MUSE.muted=false;try{MUSE.currentTime=Math.max(0,reloj());}catch(e){}
  const pr=MUSE.play();if(pr&&pr.catch)pr.catch(()=>{sonidoPend=true;fija('Toca para activar el sonido');});}
-async function arrancarMusica(){if(!MUSE||RAPIDO)return;try{MUSE.volume=0;}catch(e){}tocarMusica();musVol(1,3);}
+async function arrancarMusica(){if(!MUSE||RAPIDO)return;clearTimeout(apagT);MUSE.pause();MUSE._quiero=false;try{MUSE.volume=0;}catch(e){}tocarMusica();musVol(1,3);}
 const VOZ_T={"Y un día, una semilla de pino germinó.": [85.426, 88.543], "Generaciones de familias me cuidaron.": [89.287, 91.872], "Y por cada árbol que se aprovecha, se planta otro.": [92.573, 96.036], "Industrializada, mi madera no hace una casa: hace millones.": [96.747, 101.696], "Tú y yo somos la semilla.": [102.436, 104.754], "Industrializada, mi madera no hace una casa: hace miles.": [79.84, 84.65], "Antes de todo, solo había oscuridad.": [0, 2.95], "Y una semilla de pino laricio.": [3.43, 5.67], "Me plantaron en 1946, en la Serranía de Cuenca.": [6.1000000000000005, 10.86], "Mis raíces buscaron agua, tierra y tiempo.": [11.209999999999999, 15.0], "Esta es mi tierra: hoces, muelas y pinares.": [15.399999999999999, 19.52], "Aquí crecí, junto a miles como yo.": [19.83, 22.54], "Tres generaciones de una familia me cuidaron.": [22.83, 25.73], "Aclarar, podar, limpiar el monte: un bosque cuidado guarda agua y arde menos.": [25.939999999999998, 32.43], "Y por cada árbol que se corta, se planta otro.": [32.660000000000004, 35.84], "Ochenta anillos: ochenta años guardando la luz del sol.": [36.1, 40.87], "Cada forma que dejo atrás sigue viva en la siguiente.": [41.14, 44.61], "En Lignum Tech, la madera encuentra un nuevo orden.": [44.900000000000006, 48.47], "Fachadas y baños industrializados: precisión de fábrica, a otro ritmo.": [48.580000000000005, 53.95], "Pieza a pieza, el edificio se levanta.": [54.21, 57.11], "Ahora soy refugio. Aquí vivirá otra familia.": [57.36, 61.02], "Sus hijos crecerán entre mis paredes.": [61.190000000000005, 63.7], "Y en algún lugar, alguien vuelve a plantar una semilla.": [63.96000000000001, 67.67], "Todo es circular.": [67.89, 69.32], "Yo soy la semilla.": [69.54, 71.1], "Tú también.": [71.33, 72.23], "Ahora, ven a ver cómo ocurre el cambio.": [76.74, 79.1]};
 let vozTimer=null;
 async function hablar(txt){const r=VOZ_T[txt];if(!r||!VOZE||RAPIDO)return 0;const d=r[1]-r[0];
@@ -4703,7 +4704,7 @@ async function hablar(txt){const r=VOZ_T[txt];if(!r||!VOZE||RAPIDO)return 0;cons
  musVol(0.6,0.35);setTimeout(()=>musVol(1,1.2),d*1000);
  ambDuck=0.45;Object.keys(AMB).forEach(ambVol);setTimeout(()=>{ambDuck=1;Object.keys(AMB).forEach(ambVol);},d*1000);
  return d;}
-function apagarMusica(d=4){musVol(0,d);setTimeout(()=>{if(MUSE&&MUSE.volume<0.02){MUSE.pause();MUSE._quiero=false;}},d*1000+100);}
+let apagT=null;function apagarMusica(d=4){musVol(0,d);clearTimeout(apagT);apagT=setTimeout(()=>{if(MUSE&&MUSE.volume<0.02){MUSE.pause();MUSE._quiero=false;}},d*1000+100);}
 function dron(dur,base=38){if(!AC)return;const t=AC.currentTime;[base,base*1.5,base*2.01].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12/(i+1),t+dur*0.3);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur);});}
 function ruido(dur,fq,q,vol){if(!AC)return;const len=AC.sampleRate*dur,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1);
@@ -4805,7 +4806,7 @@ const MANOS=(()=>{const DED=[['thumb',['metacarpal','phalanx-proximal','phalanx-
  const W=new THREE.Vector3(),A=new THREE.Vector3(),B=new THREE.Vector3(),P1=new THREE.Vector3(),P2=new THREE.Vector3(),Gp=new THREE.Vector3(),tam=new THREE.Vector2();
  function actualizar(){const xr=renderer.xr.isPresenting;if(xr){renderer.getDrawingBufferSize(tam);}
   for(const M of out){const J=M.hand.joints;let modo=0;
-   if(xr&&J&&J['wrist']&&J['wrist'].visible&&J['index-finger-phalanx-proximal']&&J['pinky-finger-phalanx-proximal'])modo=1;else if(xr&&M.grip.visible)modo=2;
+   if(xr&&J&&J['wrist']&&J['wrist'].visible&&J['index-finger-phalanx-proximal']&&J['pinky-finger-phalanx-proximal'])modo=1;else if(xr&&M.grip.visible){M.grip.getWorldPosition(Gp);tocarSemilla(Gp);}
    M.op+=((modo?1:0)-M.op)*0.15;M.m.visible=M.op>0.01;if(!M.m.visible)continue;
    M.m.material.uniforms.uOp.value=M.op;M.m.material.uniforms.uEsc.value=tam.y*0.5||900;if(!M.m.material.uniforms.uTex.value)M.m.material.uniforms.uTex.value=ATLAS;
    const pos=M.pos;
@@ -4903,7 +4904,7 @@ const CIELO=new THREE.Mesh(new THREE.SphereGeometry(45,32,16),new THREE.ShaderMa
  fragmentShader:`uniform float uOp;varying vec3 vP;void main(){float h=normalize(vP).y;vec3 c=mix(vec3(0.07,0.11,0.2),vec3(0.01,0.015,0.04),smoothstep(-0.05,0.5,h));c=mix(c,vec3(0.012,0.009,0.007),smoothstep(0.0,-0.06,h));c+=vec3(0.25,0.18,0.1)*exp(-pow(h*9.,2.))*0.35;gl_FragColor=vec4(c,uOp);}`}));
 CIELO.renderOrder=-1;CIELO.position.set(0,0,-0.7);CIELO.visible=false;scene.add(CIELO);
 const extOp=v=>{EXT.material.opacity=v;CIELO.material.uniforms.uOp.value=v/0.7;EXT.visible=CIELO.visible=v>0.001;};
-window.__dbg={U,pulsar,F,hacia,MANOS,VUELO,BIENV,ALMA,VENT,FACH,CUARTO,fachOn,luzOp,paleta,setCasa:v=>casaViva=v,PN,EXT,extOp:v=>extOp(v),fija,pintar,subC};
+window.__dbg={U,pulsar,F,hacia,MUSE,arrancarMusica,apagarMusica,setT0:()=>{T0=performance.now()-MOFF*1000;},MANOS,VUELO,BIENV,ALMA,VENT,FACH,CUARTO,fachOn,luzOp,paleta,setCasa:v=>casaViva=v,PN,EXT,extOp:v=>extOp(v),fija,pintar,subC};
 
 async function morf(f,dur,cb){hacia(f);let last=0;await tween(dur,(k,kl)=>{U.uMorph.value=kl*1.5;if(kl-last>0.02){last=kl;campanita(0.015);}if(cb)cb(kl);});}
 
