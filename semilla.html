@@ -4396,20 +4396,21 @@ function hogarVivo(){const f=formacion();let i=0;PERS.forEach((p,pi)=>{[p.x,p.z]
    for(let k=0;k<90;k++){const t=k/90*3*Math.PI;const rr=er*t/(3*Math.PI);al.push([ex+Math.cos(t+a0)*rr,ez+Math.sin(t+a0)*rr,Math.random()<0.7?ORO:CREMA,RKi]);}}
   for(let k=0;k<R*120;k++){const a=rnd(0,6.283),r0=Math.sqrt(Math.random())*R*0.9;al.push([cx+Math.cos(a)*r0,cz+Math.sin(a)*r0,ORO2,RKi]);}}
  for(let k=0;k<NA;k++,i++){const q=al[k%al.length];f.P.set([q[0]+rnd(-0.008,0.008),0.02,q[1]+rnd(-0.008,0.008)],i*3);f.C.set([q[2][0]*0.75,q[2][1]*0.75,q[2][2]*0.75,q[3]+Math.random()*0.12],i*4);f.F[i]=0;}
- // un perrito sentado junto a quien lee, mirándola, moviendo el rabo
+ // un perrito tumbado junto a quien lee, mirándola, moviendo el rabo
  {const L=PERS[5];const d=new THREE.Vector3(-L.x,0,-L.z).normalize();const sd=new THREE.Vector3(-d.z,0,d.x);
-  const b=new THREE.Vector3(L.x,0,L.z).addScaledVector(d,0.05).addScaledVector(sd,0.72);const E2=1.1;
+  const b=new THREE.Vector3(L.x,0,L.z).addScaledVector(d,0.5).addScaledVector(sd,0.45);const E2=0.95;
   // el perro mira a quien lee: su eje delantero apunta hacia la persona; lo ponemos en el lado contrario a la puerta
-  const fw=new THREE.Vector3(L.x-b.x,0,L.z-b.z).normalize(),la=new THREE.Vector3(-fw.z,0,fw.x);const V=(f2,up,sx)=>b.clone().addScaledVector(fw,f2*E2).addScaledVector(la,sx*E2).setY(up*E2);
-  const H0=V(0,0.2,0),C0=V(0.2,0.42,0),N0=V(0.25,0.55,0),HD=V(0.31,0.6,0);
-  const R2=E2;const S=[[H0,C0,0.11*R2,CREMA],[C0,N0,0.06,CREMA],[HD,HD,0.085,CREMA],[HD,V(0.43,0.56,0),0.04,CREMA],[V(0.3,0.64,-0.05),V(0.27,0.55,-0.07),0.025,ORO2],[V(0.3,0.64,0.05),V(0.27,0.55,0.07),0.025,ORO2],
-   [V(0.21,0.38,-0.06),V(0.22,0.02,-0.06),0.03,CREMA],[V(0.21,0.38,0.06),V(0.22,0.02,0.06),0.03,CREMA],[V(0.02,0.2,-0.09),V(0.12,0.04,-0.09),0.05,CREMA],[V(0.02,0.2,0.09),V(0.12,0.04,0.09),0.05,CREMA],
-   [V(-0.06,0.2,0),V(-0.24,0.32,0),0.025,ORO]];
+  const fw=sd.clone().multiplyScalar(-1).addScaledVector(d,-0.35).normalize(),la=new THREE.Vector3(-fw.z,0,fw.x);const V=(f2,up,sx)=>b.clone().addScaledVector(fw,f2*E2).addScaledVector(la,sx*E2).setY(up*E2);
+  // tumbado, con las patas delanteras estiradas y la cabeza alta, mirando a quien lee
+  const R2=E2;const S=[[V(-0.24,0.13,0),V(0.1,0.15,0),0.1*R2,CREMA],[V(0.1,0.17,0),V(0.19,0.29,0),0.055,CREMA],[V(0.21,0.34,0),V(0.21,0.34,0),0.08,CREMA],[V(0.23,0.33,0),V(0.34,0.3,0),0.038,CREMA],
+   [V(0.2,0.4,-0.05),V(0.17,0.31,-0.08),0.025,ORO2],[V(0.2,0.4,0.05),V(0.17,0.31,0.08),0.025,ORO2],
+   [V(0.08,0.035,-0.06),V(0.33,0.03,-0.06),0.03,CREMA],[V(0.08,0.035,0.06),V(0.33,0.03,0.06),0.03,CREMA],[V(-0.26,0.06,-0.1),V(-0.06,0.04,-0.1),0.045,CREMA],[V(-0.26,0.06,0.1),V(-0.06,0.04,0.1),0.045,CREMA],
+   [V(-0.3,0.13,0),V(-0.48,0.1,0),0.025,ORO]];
   const peso=S.map(q=>q[0].distanceTo(q[1])*q[2]*q[2]*40+q[2]*q[2]*6);const tot=peso.reduce((a,c)=>a+c,0);const ND=Math.round(NP*0.03);const dg=[];
   for(let k=0;k<ND;k++,i++){let r=Math.random()*tot,s2=0;while(r>peso[s2]){r-=peso[s2];s2++;}const q=S[s2];const t=Math.random();
    const o=new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize().multiplyScalar(q[2]*(0.7+0.3*Math.random()));const P=q[0].clone().lerp(q[1],t).add(o);
    f.P.set([P.x,P.y,P.z],i*3);f.C.set([q[3][0],q[3][1],q[3][2],RK[2]+Math.random()*0.12],i*4);f.F[i]=0;if(s2===10)dg.push([i,t,o.x,o.y,o.z]);}
-  PERRO={rabo:dg,base:V(-0.06,0.2,0),d:fw.clone(),sd:la.clone(),E2};}
+  PERRO={rabo:dg,base:V(-0.3,0.13,0),d:fw.clone(),sd:la.clone(),E2};}
  // personas
  const quedan=NP-i;const por=Math.floor(quedan/PERS.length);const peso=HUESOS.map(h=>h[3]);const tot=peso.reduce((a,b)=>a+b,0);const info=[];
  PERS.forEach((p,pi)=>{const n=pi<PERS.length-1?por:NP-i;const W=poseMundo(p,0);
@@ -4523,7 +4524,7 @@ let casaViva=false;let VIVO=null;
 function escribir(j,x,y,z){const i=PS.mapa[j];const B=PS.B.array,C=PS.cur.P;B[i*3]=x;B[i*3+1]=y;B[i*3+2]=z;C[i*3]=x;C[i*3+1]=y;C[i*3+2]=z;}
 let PERRO=null;let casaTick=0;function actualizarCasa(t){if(!PS.mapa||(casaTick++&1))return;
  // el rabo del perrito se mueve de lado a lado
- if(PERRO){const w=Math.sin(t*9)*0.12,B=PERRO.base,d=PERRO.d,sd=PERRO.sd;const E=B.clone().addScaledVector(d,-0.18*PERRO.E2).addScaledVector(sd,w*PERRO.E2).setY((0.33+Math.abs(w)*0.2)*PERRO.E2);
+ if(PERRO){const w=Math.sin(t*9)*0.12,B=PERRO.base,d=PERRO.d,sd=PERRO.sd;const E=B.clone().addScaledVector(d,-0.17*PERRO.E2).addScaledVector(sd,w*PERRO.E2).setY((0.1+Math.abs(w)*0.12)*PERRO.E2);
   for(const [j,tt,ox,oy,oz] of PERRO.rabo)escribir(j,B.x+(E.x-B.x)*tt+ox,B.y+(E.y-B.y)*tt+oy,B.z+(E.z-B.z)*tt+oz);}const Ws=PERS.map(p=>poseMundo(p,t));const B=PS.B.array,C=PS.cur.P;
  for(const [j,pi,b,tt,dx,dy,dz] of CASAP){const i=PS.mapa[j];const H=HUESOS[b];const W=Ws[pi];const A=W[H[0]],E=H[1]?W[H[1]]:A;
   const x=A.x+(E.x-A.x)*tt+dx,y=A.y+(E.y-A.y)*tt+dy,z=A.z+(E.z-A.z)*tt+dz;B[i*3]=x;B[i*3+1]=y;B[i*3+2]=z;C[i*3]=x;C[i*3+1]=y;C[i*3+2]=z;}
@@ -4944,7 +4945,7 @@ const CIELO=new THREE.Mesh(new THREE.SphereGeometry(45,32,16),new THREE.ShaderMa
  fragmentShader:`uniform float uOp;varying vec3 vP;void main(){float h=normalize(vP).y;vec3 c=mix(vec3(0.07,0.11,0.2),vec3(0.01,0.015,0.04),smoothstep(-0.05,0.5,h));c=mix(c,vec3(0.012,0.009,0.007),smoothstep(0.0,-0.06,h));c+=vec3(0.25,0.18,0.1)*exp(-pow(h*9.,2.))*0.35;gl_FragColor=vec4(c,uOp);}`}));
 CIELO.renderOrder=-1;CIELO.position.set(0,0,-0.7);CIELO.visible=false;scene.add(CIELO);
 const extOp=v=>{EXT.material.opacity=v;CIELO.material.uniforms.uOp.value=v/0.7;EXT.visible=CIELO.visible=v>0.001;};
-window.__dbg={U,pulsar,F,hacia,cam,ctl,MUSE,arrancarMusica,apagarMusica,setT0:()=>{T0=performance.now()-MOFF*1000;},MANOS,VUELO,BIENV,ALMA,VENT,FACH,CUARTO,fachOn,luzOp,paleta,setCasa:v=>casaViva=v,PN,EXT,extOp:v=>extOp(v),fija,pintar,subC};
+window.__dbg={U,pulsar,F,hacia,cam,ctl,perro:()=>PERRO,MUSE,arrancarMusica,apagarMusica,setT0:()=>{T0=performance.now()-MOFF*1000;},MANOS,VUELO,BIENV,ALMA,VENT,FACH,CUARTO,fachOn,luzOp,paleta,setCasa:v=>casaViva=v,PN,EXT,extOp:v=>extOp(v),fija,pintar,subC};
 
 async function morf(f,dur,cb){hacia(f);let last=0;await tween(dur,(k,kl)=>{U.uMorph.value=kl*1.5;if(kl-last>0.02){last=kl;campanita(0.015);}if(cb)cb(kl);});}
 
